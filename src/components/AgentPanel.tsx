@@ -1,0 +1,104 @@
+
+import { useState, useRef, useEffect } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Message } from "./MeetingLayout";
+import { Share } from "lucide-react";
+
+interface AgentPanelProps {
+  messages: Message[];
+  onSendMessage: (content: string) => void;
+  onShareMessage: (messageId: string) => void;
+}
+
+const AgentPanel = ({ messages, onSendMessage, onShareMessage }: AgentPanelProps) => {
+  const [input, setInput] = useState("");
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+  
+  const scrollToBottom = () => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  };
+  
+  useEffect(() => {
+    scrollToBottom();
+  }, [messages]);
+  
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (input.trim()) {
+      onSendMessage(input);
+      setInput("");
+    }
+  };
+  
+  return (
+    <div className="w-80 bg-white border-l border-gray-200 flex flex-col h-full teams-shadow">
+      <div className="p-4 border-b border-gray-200 flex items-center justify-between">
+        <div className="flex items-center">
+          <div className="w-8 h-8 rounded-full bg-teams-purple flex items-center justify-center text-white text-sm font-medium mr-2">
+            M
+          </div>
+          <div>
+            <h3 className="font-semibold text-gray-900">M365 Agent</h3>
+            <p className="text-xs text-gray-500">AI Assistant</p>
+          </div>
+        </div>
+      </div>
+      
+      <div className="flex-1 overflow-y-auto p-4 space-y-4">
+        {messages.map((message) => (
+          <div 
+            key={message.id} 
+            className={`flex ${message.sender === "user" ? "justify-end" : "justify-start"}`}
+          >
+            <div 
+              className={`max-w-[80%] rounded-lg p-3 ${
+                message.sender === "user" 
+                  ? "bg-teams-blue text-white" 
+                  : "bg-gray-100 text-gray-800"
+              }`}
+            >
+              <div className="text-sm whitespace-pre-line">{message.content}</div>
+              <div className="text-xs mt-1 opacity-70">
+                {message.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                
+                {message.sender === "agent" && (
+                  <Button 
+                    variant="ghost" 
+                    size="sm" 
+                    className="ml-2 h-6 text-xs hover:bg-gray-200"
+                    onClick={() => onShareMessage(message.id)}
+                  >
+                    <Share className="h-3 w-3 mr-1" />
+                    Share
+                  </Button>
+                )}
+              </div>
+            </div>
+          </div>
+        ))}
+        <div ref={messagesEndRef} />
+      </div>
+      
+      <form onSubmit={handleSubmit} className="p-3 border-t border-gray-200">
+        <div className="flex">
+          <Input
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            placeholder="Ask the agent something..."
+            className="flex-1 bg-gray-100 border-0 focus-visible:ring-1 focus-visible:ring-teams-blue"
+          />
+          <Button 
+            type="submit" 
+            className="ml-2 bg-teams-blue hover:bg-teams-blue/90"
+            disabled={!input.trim()}
+          >
+            Send
+          </Button>
+        </div>
+      </form>
+    </div>
+  );
+};
+
+export default AgentPanel;
