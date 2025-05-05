@@ -28,6 +28,30 @@ const MeetingLayout = () => {
       sender: "agent",
       timestamp: new Date(),
     },
+    {
+      id: "2",
+      content: "Can you summarize what we've discussed so far in this meeting?",
+      sender: "user",
+      timestamp: new Date(Date.now() - 2 * 60000),
+    },
+    {
+      id: "3",
+      content: "Based on the discussion so far, the team is planning to focus on three main initiatives for Q2: 1) Improving customer onboarding process, 2) Launching the mobile app version 2.0, and 3) Expanding support for enterprise customers. The current timeline shows a planned release by the end of May.",
+      sender: "agent",
+      timestamp: new Date(Date.now() - 1.5 * 60000),
+    },
+    {
+      id: "4",
+      content: "What are the key action items we've identified?",
+      sender: "user",
+      timestamp: new Date(Date.now() - 1 * 60000),
+    },
+    {
+      id: "5",
+      content: "I've identified the following action items from this meeting:\n\n1. Sarah will finalize the design specs by Friday\n2. Development team to begin work on API improvements next week\n3. Marketing needs to prepare launch materials by April 15\n4. Alex will schedule a follow-up meeting with enterprise customers",
+      sender: "agent",
+      timestamp: new Date(Date.now() - 0.5 * 60000),
+    },
   ]);
   
   const [chatMessages, setChatMessages] = useState<SharedMessage[]>([
@@ -82,6 +106,7 @@ const MeetingLayout = () => {
       
       setChatMessages((prev) => [...prev, sharedMessage]);
       setChatOpen(true);
+      setAgentPanelOpen(false); // Close agent panel when sharing to chat
       
       toast({
         title: "Message shared to meeting chat",
@@ -92,10 +117,18 @@ const MeetingLayout = () => {
 
   const toggleAgentPanel = () => {
     setAgentPanelOpen((prev) => !prev);
+    // If opening agent panel, close chat if it's open
+    if (!agentPanelOpen && chatOpen) {
+      setChatOpen(false);
+    }
   };
 
   const toggleChat = () => {
     setChatOpen((prev) => !prev);
+    // If opening chat, close agent panel if it's open
+    if (!chatOpen && agentPanelOpen) {
+      setAgentPanelOpen(false);
+    }
   };
 
   return (
@@ -127,14 +160,20 @@ const MeetingLayout = () => {
               <path d="M12 20v1" />
             </svg>
           </button>
-          <button className="p-1.5 hover:bg-white/10 rounded-md" onClick={toggleAgentPanel}>
+          <button 
+            className={`p-1.5 hover:bg-white/10 rounded-md ${agentPanelOpen ? 'bg-white/20' : ''}`} 
+            onClick={toggleAgentPanel}
+          >
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <rect width="18" height="18" x="3" y="3" rx="2" />
               <path d="M7 10h10" />
               <path d="M7 14h10" />
             </svg>
           </button>
-          <button className="p-1.5 hover:bg-white/10 rounded-md" onClick={toggleChat}>
+          <button 
+            className={`p-1.5 hover:bg-white/10 rounded-md ${chatOpen ? 'bg-white/20' : ''}`} 
+            onClick={toggleChat}
+          >
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
             </svg>

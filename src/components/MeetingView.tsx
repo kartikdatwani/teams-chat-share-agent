@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 
@@ -19,9 +18,7 @@ const MeetingView = () => {
             {participants.map((participant) => (
               <div 
                 key={participant.id}
-                className={`relative bg-gray-800 rounded-lg overflow-hidden flex items-center justify-center ${
-                  participant.id === 1 ? "col-span-2 row-span-1" : ""
-                }`}
+                className="relative bg-gray-800 rounded-lg overflow-hidden flex items-center justify-center"
               >
                 {participant.hasCamera ? (
                   <div className="w-full h-full">
