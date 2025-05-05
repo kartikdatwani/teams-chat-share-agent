@@ -131,7 +131,7 @@ const MeetingLayout = () => {
   };
 
   return (
-    <div className="flex flex-col h-screen w-screen bg-teams-light-gray">
+    <div className="flex flex-col h-screen bg-teams-light-gray">
       {/* Teams header */}
       <div className="bg-[#464775] text-white py-2 px-4 flex items-center justify-between">
         <div className="flex items-center space-x-3">
@@ -182,10 +182,8 @@ const MeetingLayout = () => {
       
       {/* Main content area */}
       <div className="flex flex-1 overflow-hidden">
-        {/* Meeting view - expanded to take available space */}
-        <div className="flex-1">
-          <MeetingView />
-        </div>
+        {/* Meeting view */}
+        <MeetingView />
         
         {/* Right panel area - can show either agent panel or chat */}
         <div className="flex h-full">
