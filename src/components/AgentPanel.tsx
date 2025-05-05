@@ -61,8 +61,8 @@ const AgentPanel = ({ messages, onSendMessage, onShareMessage }: AgentPanelProps
                 }`}
               >
                 <div className="text-sm whitespace-pre-line">{message.content}</div>
-                <div className="text-xs mt-1 opacity-70">
-                  {message.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                <div className="text-xs mt-1 opacity-70 flex items-center justify-between">
+                  <span>{message.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
                   
                   {message.sender === "agent" && (
                     <Button 

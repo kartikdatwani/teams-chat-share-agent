@@ -1,9 +1,10 @@
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import AgentPanel from "./AgentPanel";
 import MeetingView from "./MeetingView";
 import MeetingChat from "./MeetingChat";
 import { useToast } from "@/components/ui/use-toast";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 export interface Message {
   id: string;
@@ -67,6 +68,7 @@ const MeetingLayout = () => {
   const [agentPanelOpen, setAgentPanelOpen] = useState(true);
   const [chatOpen, setChatOpen] = useState(false);
   const { toast } = useToast();
+  const isMobile = useIsMobile();
 
   const handleSendMessage = (content: string) => {
     const newUserMessage: Message = {
@@ -132,7 +134,7 @@ const MeetingLayout = () => {
   };
 
   return (
-    <div className="flex flex-col h-screen bg-teams-light-gray">
+    <div className="flex flex-col h-screen bg-teams-light-gray overflow-hidden">
       {/* Teams header */}
       <div className="bg-[#464775] text-white py-2 px-4 flex items-center justify-between">
         <div className="flex items-center space-x-3">
@@ -181,30 +183,32 @@ const MeetingLayout = () => {
         </div>
       </div>
       
-      {/* Main content area - adjusted to fill full width */}
-      <div className="flex flex-1 overflow-hidden w-full">
-        {/* Meeting view - set to 75% width */}
-        <div className="w-3/4">
+      {/* Main content area */}
+      <div className="flex flex-1 overflow-hidden">
+        {/* Meeting view - responsive width */}
+        <div className={`${(agentPanelOpen || chatOpen) ? 'w-3/4' : 'w-full'} h-full`}>
           <MeetingView />
         </div>
         
-        {/* Right panel area - set to 25% width */}
-        <div className="w-1/4 h-full">
-          {agentPanelOpen && (
-            <AgentPanel 
-              messages={messages} 
-              onSendMessage={handleSendMessage} 
-              onShareMessage={handleShareToChat}
-            />
-          )}
-          
-          {chatOpen && (
-            <MeetingChat 
-              messages={chatMessages} 
-              onClose={() => setChatOpen(false)}
-            />
-          )}
-        </div>
+        {/* Right panel area */}
+        {(agentPanelOpen || chatOpen) && (
+          <div className="w-1/4 h-full">
+            {agentPanelOpen && (
+              <AgentPanel 
+                messages={messages} 
+                onSendMessage={handleSendMessage} 
+                onShareMessage={handleShareToChat}
+              />
+            )}
+            
+            {chatOpen && (
+              <MeetingChat 
+                messages={chatMessages} 
+                onClose={() => setChatOpen(false)}
+              />
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

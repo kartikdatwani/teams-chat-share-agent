@@ -13,9 +13,9 @@ const MeetingView = () => {
 
   return (
     <div className="h-full flex flex-col bg-gray-900">
-      <div className="flex-1 p-1">
+      <div className="flex-1 p-1 overflow-hidden">
         {participantsView === "grid" ? (
-          <div className="grid grid-cols-2 gap-1 h-full">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-1 h-full">
             {participants.map((participant) => (
               <div 
                 key={participant.id}
@@ -92,40 +92,40 @@ const MeetingView = () => {
         )}
       </div>
       
-      <div className="h-16 bg-[#292929] flex items-center justify-center space-x-2 px-4">
-        <Button variant="ghost" className="bg-gray-700 hover:bg-gray-600 text-white rounded-full w-10 h-10 p-0">
-          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M12 2c-1.7 0-3 1.2-3 2.6v6.8c0 1.4 1.3 2.6 3 2.6s3-1.2 3-2.6V4.6C15 3.2 13.7 2 12 2Z" />
-            <path d="M19 10v1a7 7 0 0 1-14 0v-1M12 18.4v3.3M8 22h8" />
-          </svg>
-        </Button>
-        
-        <Button variant="ghost" className="bg-gray-700 hover:bg-gray-600 text-white rounded-full w-10 h-10 p-0">
-          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M7 10v4" />
-            <path d="M12 6v12" />
-            <path d="M17 10v4" />
-          </svg>
-        </Button>
-        
-        <Button variant="ghost" className="bg-gray-700 hover:bg-gray-600 text-white rounded-full w-10 h-10 p-0">
-          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7" />
-            <rect width="7" height="5" x="16" y="3" rx="1" />
-            <rect width="7" height="5" x="16" y="16" rx="1" />
-            <rect width="7" height="5" x="3" y="16" rx="1" />
-          </svg>
-        </Button>
+      <div className="h-16 bg-[#292929] flex items-center justify-between px-4">
+        <div className="flex items-center space-x-2">
+          <Button variant="ghost" className="bg-gray-700 hover:bg-gray-600 text-white rounded-full w-10 h-10 p-0">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M12 2c-1.7 0-3 1.2-3 2.6v6.8c0 1.4 1.3 2.6 3 2.6s3-1.2 3-2.6V4.6C15 3.2 13.7 2 12 2Z" />
+              <path d="M19 10v1a7 7 0 0 1-14 0v-1M12 18.4v3.3M8 22h8" />
+            </svg>
+          </Button>
+          
+          <Button variant="ghost" className="bg-gray-700 hover:bg-gray-600 text-white rounded-full w-10 h-10 p-0 hidden sm:flex">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M7 10v4" />
+              <path d="M12 6v12" />
+              <path d="M17 10v4" />
+            </svg>
+          </Button>
+          
+          <Button variant="ghost" className="bg-gray-700 hover:bg-gray-600 text-white rounded-full w-10 h-10 p-0 hidden sm:flex">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7" />
+              <rect width="7" height="5" x="16" y="3" rx="1" />
+              <rect width="7" height="5" x="16" y="16" rx="1" />
+              <rect width="7" height="5" x="3" y="16" rx="1" />
+            </svg>
+          </Button>
+        </div>
         
         <Button variant="ghost" className="bg-red-600 hover:bg-red-700 text-white px-6 py-2 rounded-md">
           End Call
         </Button>
         
-        <div className="flex-1"></div>
-        
         <Button 
           variant="ghost" 
-          className="text-white"
+          className="text-white text-sm"
           onClick={() => setParticipantsView(prev => prev === "grid" ? "active" : "grid")}
         >
           {participantsView === "grid" ? "Speaker View" : "Gallery View"}
