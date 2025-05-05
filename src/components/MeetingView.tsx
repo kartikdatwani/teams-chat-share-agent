@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 
@@ -11,7 +12,7 @@ const MeetingView = () => {
   ];
 
   return (
-    <div className="flex-1 flex flex-col bg-gray-900">
+    <div className="h-full flex flex-col bg-gray-900">
       <div className="flex-1 p-1">
         {participantsView === "grid" ? (
           <div className="grid grid-cols-2 gap-1 h-full">

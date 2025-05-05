@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Message } from "./MeetingLayout";
 import { Share } from "lucide-react";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 interface AgentPanelProps {
   messages: Message[];
@@ -45,40 +46,42 @@ const AgentPanel = ({ messages, onSendMessage, onShareMessage }: AgentPanelProps
         </div>
       </div>
       
-      <div className="flex-1 overflow-y-auto p-4 space-y-4">
-        {messages.map((message) => (
-          <div 
-            key={message.id} 
-            className={`flex ${message.sender === "user" ? "justify-end" : "justify-start"}`}
-          >
+      <ScrollArea className="flex-1 p-4">
+        <div className="space-y-4">
+          {messages.map((message) => (
             <div 
-              className={`max-w-[80%] rounded-lg p-3 ${
-                message.sender === "user" 
-                  ? "bg-teams-blue text-white" 
-                  : "bg-gray-100 text-gray-800"
-              }`}
+              key={message.id} 
+              className={`flex ${message.sender === "user" ? "justify-end" : "justify-start"}`}
             >
-              <div className="text-sm whitespace-pre-line">{message.content}</div>
-              <div className="text-xs mt-1 opacity-70">
-                {message.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                
-                {message.sender === "agent" && (
-                  <Button 
-                    variant="ghost" 
-                    size="sm" 
-                    className="ml-2 h-6 text-xs hover:bg-gray-200"
-                    onClick={() => onShareMessage(message.id)}
-                  >
-                    <Share className="h-3 w-3 mr-1" />
-                    Share
-                  </Button>
-                )}
+              <div 
+                className={`max-w-[80%] rounded-lg p-3 ${
+                  message.sender === "user" 
+                    ? "bg-teams-blue text-white" 
+                    : "bg-gray-100 text-gray-800"
+                }`}
+              >
+                <div className="text-sm whitespace-pre-line">{message.content}</div>
+                <div className="text-xs mt-1 opacity-70">
+                  {message.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                  
+                  {message.sender === "agent" && (
+                    <Button 
+                      variant="ghost" 
+                      size="sm" 
+                      className="ml-2 h-6 text-xs hover:bg-gray-200"
+                      onClick={() => onShareMessage(message.id)}
+                    >
+                      <Share className="h-3 w-3 mr-1" />
+                      Share
+                    </Button>
+                  )}
+                </div>
               </div>
             </div>
-          </div>
-        ))}
-        <div ref={messagesEndRef} />
-      </div>
+          ))}
+          <div ref={messagesEndRef} />
+        </div>
+      </ScrollArea>
       
       <form onSubmit={handleSubmit} className="p-3 border-t border-gray-200">
         <div className="flex">
