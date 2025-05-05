@@ -20,7 +20,7 @@ const MeetingChat = ({ messages, onClose }: MeetingChatProps) => {
   };
   
   return (
-    <div className="w-80 bg-white border-l border-gray-200 flex flex-col h-full teams-shadow">
+    <div className="h-full bg-white border-l border-gray-200 flex flex-col teams-shadow">
       <div className="p-4 border-b border-gray-200 flex items-center justify-between">
         <h3 className="font-semibold text-gray-900">Meeting Chat</h3>
         <Button 
