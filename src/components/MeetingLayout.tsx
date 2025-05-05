@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import AgentPanel from "./AgentPanel";
 import MeetingView from "./MeetingView";
@@ -180,13 +181,15 @@ const MeetingLayout = () => {
         </div>
       </div>
       
-      {/* Main content area */}
-      <div className="flex flex-1 overflow-hidden">
-        {/* Meeting view */}
-        <MeetingView />
+      {/* Main content area - adjusted to fill full width */}
+      <div className="flex flex-1 overflow-hidden w-full">
+        {/* Meeting view - set to 75% width */}
+        <div className="w-3/4">
+          <MeetingView />
+        </div>
         
-        {/* Right panel area - can show either agent panel or chat */}
-        <div className="flex h-full">
+        {/* Right panel area - set to 25% width */}
+        <div className="w-1/4 h-full">
           {agentPanelOpen && (
             <AgentPanel 
               messages={messages} 
