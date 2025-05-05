@@ -3,7 +3,7 @@ import { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Message } from "./MeetingLayout";
-import { Share } from "lucide-react";
+import { Share, Bot } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 
 interface AgentPanelProps {
@@ -37,7 +37,7 @@ const AgentPanel = ({ messages, onSendMessage, onShareMessage }: AgentPanelProps
       <div className="p-3 border-b border-gray-200 flex items-center justify-between">
         <div className="flex items-center">
           <div className="w-7 h-7 rounded-full bg-teams-purple flex items-center justify-center text-white text-sm font-medium mr-2">
-            M
+            <Bot size={16} />
           </div>
           <div>
             <h3 className="font-semibold text-gray-900 text-sm">M365 Agent</h3>
