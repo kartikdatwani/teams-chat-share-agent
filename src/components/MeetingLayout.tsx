@@ -5,6 +5,8 @@ import MeetingView from "./MeetingView";
 import MeetingChat from "./MeetingChat";
 import { useToast } from "@/components/ui/use-toast";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { Button } from "@/components/ui/button";
+import { Mic, MicOff, Video, ScreenShare, PhoneOff, Users, MoreHorizontal, Headphones } from "lucide-react";
 
 export interface Message {
   id: string;
@@ -67,6 +69,10 @@ const MeetingLayout = () => {
 
   const [agentPanelOpen, setAgentPanelOpen] = useState(true);
   const [chatOpen, setChatOpen] = useState(false);
+  const [isMicMuted, setIsMicMuted] = useState(false);
+  const [isVideoOn, setIsVideoOn] = useState(true);
+  const [isScreenSharing, setIsScreenSharing] = useState(false);
+  const [participantsView, setParticipantsView] = useState<"grid" | "active">("grid");
   const { toast } = useToast();
   const isMobile = useIsMobile();
 
@@ -133,53 +139,115 @@ const MeetingLayout = () => {
     }
   };
 
+  const toggleMic = () => {
+    setIsMicMuted(!isMicMuted);
+  };
+
+  const toggleVideo = () => {
+    setIsVideoOn(!isVideoOn);
+  };
+
+  const toggleScreenShare = () => {
+    setIsScreenSharing(!isScreenSharing);
+  };
+
+  const toggleView = () => {
+    setParticipantsView(prev => prev === "grid" ? "active" : "grid");
+  };
+
+  const endCall = () => {
+    toast({
+      title: "Meeting ended",
+      description: "You have left the meeting"
+    });
+  };
+
   return (
     <div className="flex flex-col h-screen bg-teams-light-gray overflow-hidden">
       {/* Teams header */}
-      <div className="bg-[#464775] text-white py-2 px-4 flex items-center justify-between">
-        <div className="flex items-center space-x-3">
-          <span className="font-semibold">Q2 Planning Meeting</span>
-          <span className="text-xs bg-red-500 px-2 py-0.5 rounded-sm">Recording</span>
-        </div>
-        <div className="flex items-center space-x-4">
-          <button className="p-1.5 hover:bg-white/10 rounded-md">
-            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <rect width="18" height="18" x="3" y="3" rx="2" />
-              <circle cx="9" cy="9" r="2" />
-              <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
-            </svg>
-          </button>
-          <button className="p-1.5 hover:bg-white/10 rounded-md">
-            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M12 2c-1.7 0-3 1.2-3 2.6v6.8c0 1.4 1.3 2.6 3 2.6s3-1.2 3-2.6V4.6C15 3.2 13.7 2 12 2Z" />
-              <path d="M19 10v1a7 7 0 0 1-14 0v-1M12 18.4v3.3M8 22h8" />
-            </svg>
-          </button>
-          <button className="p-1.5 hover:bg-white/10 rounded-md">
-            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M7 12a5 5 0 1 1 5 5 3 3 0 0 0-3 3" />
-              <circle cx="12" cy="8" r="2" />
-              <path d="M12 20v1" />
-            </svg>
-          </button>
-          <button 
-            className={`p-1.5 hover:bg-white/10 rounded-md ${agentPanelOpen ? 'bg-white/20' : ''}`} 
-            onClick={toggleAgentPanel}
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <rect width="18" height="18" x="3" y="3" rx="2" />
-              <path d="M7 10h10" />
-              <path d="M7 14h10" />
-            </svg>
-          </button>
-          <button 
-            className={`p-1.5 hover:bg-white/10 rounded-md ${chatOpen ? 'bg-white/20' : ''}`} 
-            onClick={toggleChat}
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-            </svg>
-          </button>
+      <div className="bg-[#464775] text-white flex items-center h-12 px-4">
+        <div className="flex items-center space-x-3 justify-between w-full">
+          {/* Left side - Meeting info */}
+          <div className="flex items-center space-x-3">
+            <span className="font-semibold">Q2 Planning Meeting</span>
+            <span className="text-xs bg-red-500 px-2 py-0.5 rounded-sm">Recording</span>
+          </div>
+
+          {/* Center - Meeting controls */}
+          <div className="flex items-center space-x-2">
+            <Button 
+              onClick={toggleMic}
+              variant="ghost" 
+              className="bg-gray-700 hover:bg-gray-600 text-white rounded-full w-10 h-10 p-0"
+            >
+              {isMicMuted ? <MicOff className="h-5 w-5" /> : <Mic className="h-5 w-5" />}
+            </Button>
+            
+            <Button 
+              onClick={toggleVideo}
+              variant="ghost" 
+              className="bg-gray-700 hover:bg-gray-600 text-white rounded-full w-10 h-10 p-0"
+            >
+              <Video className="h-5 w-5" />
+            </Button>
+            
+            <Button 
+              onClick={toggleScreenShare}
+              variant="ghost" 
+              className="bg-gray-700 hover:bg-gray-600 text-white rounded-full w-10 h-10 p-0"
+            >
+              <ScreenShare className="h-5 w-5" />
+            </Button>
+            
+            <Button 
+              onClick={toggleView}
+              variant="ghost" 
+              className="bg-gray-700 hover:bg-gray-600 text-white rounded-full w-10 h-10 p-0 hidden sm:flex"
+            >
+              <Users className="h-5 w-5" />
+            </Button>
+
+            <Button 
+              onClick={endCall}
+              variant="ghost" 
+              className="bg-red-600 hover:bg-red-700 text-white rounded-full w-10 h-10 p-0"
+            >
+              <PhoneOff className="h-5 w-5" />
+            </Button>
+          </div>
+
+          {/* Right side - Additional controls */}
+          <div className="flex items-center space-x-2">
+            <Button 
+              variant="ghost" 
+              className="bg-gray-700 hover:bg-gray-600 text-white rounded-full w-10 h-10 p-0 hidden sm:flex"
+            >
+              <Headphones className="h-5 w-5" />
+            </Button>
+            
+            <Button 
+              onClick={toggleAgentPanel}
+              className={`p-1.5 hover:bg-white/10 rounded-md ${agentPanelOpen ? 'bg-white/20' : ''}`} 
+            >
+              <Users className="h-5 w-5" />
+            </Button>
+            
+            <Button 
+              onClick={toggleChat}
+              className={`p-1.5 hover:bg-white/10 rounded-md ${chatOpen ? 'bg-white/20' : ''}`} 
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+              </svg>
+            </Button>
+            
+            <Button 
+              variant="ghost" 
+              className="p-1.5 hover:bg-white/10 rounded-md"
+            >
+              <MoreHorizontal className="h-5 w-5" />
+            </Button>
+          </div>
         </div>
       </div>
       

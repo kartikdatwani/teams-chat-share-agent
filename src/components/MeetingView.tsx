@@ -1,6 +1,7 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Mic, MicOff, Video, ScreenShare, PhoneOff, Users, MoreHorizontal } from "lucide-react";
 
 const MeetingView = () => {
   const [participantsView, setParticipantsView] = useState<"grid" | "active">("grid");
@@ -39,12 +40,7 @@ const MeetingView = () => {
                   <span>{participant.name}{participant.id === 2 ? " (You)" : ""}</span>
                   <div className="flex space-x-1">
                     {participant.isMuted && (
-                      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                        <line x1="2" x2="22" y1="2" y2="22" />
-                        <path d="M18.89 13.23A7.12 7.12 0 0 0 19 12v-2a7 7 0 0 0-14 0v2a7 7 0 0 0 .11 1.23" />
-                        <path d="M8 21h8" />
-                        <path d="M12 17v4" />
-                      </svg>
+                      <MicOff className="h-4 w-4" />
                     )}
                   </div>
                 </div>
@@ -90,46 +86,6 @@ const MeetingView = () => {
             </div>
           </div>
         )}
-      </div>
-      
-      <div className="h-16 bg-[#292929] flex items-center justify-between px-4">
-        <div className="flex items-center space-x-2">
-          <Button variant="ghost" className="bg-gray-700 hover:bg-gray-600 text-white rounded-full w-10 h-10 p-0">
-            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M12 2c-1.7 0-3 1.2-3 2.6v6.8c0 1.4 1.3 2.6 3 2.6s3-1.2 3-2.6V4.6C15 3.2 13.7 2 12 2Z" />
-              <path d="M19 10v1a7 7 0 0 1-14 0v-1M12 18.4v3.3M8 22h8" />
-            </svg>
-          </Button>
-          
-          <Button variant="ghost" className="bg-gray-700 hover:bg-gray-600 text-white rounded-full w-10 h-10 p-0 hidden sm:flex">
-            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M7 10v4" />
-              <path d="M12 6v12" />
-              <path d="M17 10v4" />
-            </svg>
-          </Button>
-          
-          <Button variant="ghost" className="bg-gray-700 hover:bg-gray-600 text-white rounded-full w-10 h-10 p-0 hidden sm:flex">
-            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7" />
-              <rect width="7" height="5" x="16" y="3" rx="1" />
-              <rect width="7" height="5" x="16" y="16" rx="1" />
-              <rect width="7" height="5" x="3" y="16" rx="1" />
-            </svg>
-          </Button>
-        </div>
-        
-        <Button variant="ghost" className="bg-red-600 hover:bg-red-700 text-white px-6 py-2 rounded-md">
-          End Call
-        </Button>
-        
-        <Button 
-          variant="ghost" 
-          className="text-white text-sm"
-          onClick={() => setParticipantsView(prev => prev === "grid" ? "active" : "grid")}
-        >
-          {participantsView === "grid" ? "Speaker View" : "Gallery View"}
-        </Button>
       </div>
     </div>
   );

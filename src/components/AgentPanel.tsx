@@ -34,27 +34,27 @@ const AgentPanel = ({ messages, onSendMessage, onShareMessage }: AgentPanelProps
   
   return (
     <div className="w-full bg-white border-l border-gray-200 flex flex-col h-full teams-shadow">
-      <div className="p-4 border-b border-gray-200 flex items-center justify-between">
+      <div className="p-3 border-b border-gray-200 flex items-center justify-between">
         <div className="flex items-center">
-          <div className="w-8 h-8 rounded-full bg-teams-purple flex items-center justify-center text-white text-sm font-medium mr-2">
+          <div className="w-7 h-7 rounded-full bg-teams-purple flex items-center justify-center text-white text-sm font-medium mr-2">
             M
           </div>
           <div>
-            <h3 className="font-semibold text-gray-900">M365 Agent</h3>
+            <h3 className="font-semibold text-gray-900 text-sm">M365 Agent</h3>
             <p className="text-xs text-gray-500">AI Assistant</p>
           </div>
         </div>
       </div>
       
-      <ScrollArea className="flex-1 p-4">
-        <div className="space-y-4">
+      <ScrollArea className="flex-1 p-3">
+        <div className="space-y-3">
           {messages.map((message) => (
             <div 
               key={message.id} 
               className={`flex ${message.sender === "user" ? "justify-end" : "justify-start"}`}
             >
               <div 
-                className={`max-w-[80%] rounded-lg p-3 ${
+                className={`max-w-[80%] rounded-lg p-2.5 ${
                   message.sender === "user" 
                     ? "bg-teams-blue text-white" 
                     : "bg-gray-100 text-gray-800"
@@ -68,7 +68,7 @@ const AgentPanel = ({ messages, onSendMessage, onShareMessage }: AgentPanelProps
                     <Button 
                       variant="ghost" 
                       size="sm" 
-                      className="ml-2 h-6 text-xs hover:bg-gray-200"
+                      className="ml-2 h-5 text-xs hover:bg-gray-200"
                       onClick={() => onShareMessage(message.id)}
                     >
                       <Share className="h-3 w-3 mr-1" />
