@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import AgentPanel from "./AgentPanel";
 import MeetingView from "./MeetingView";
@@ -6,7 +5,7 @@ import MeetingChat from "./MeetingChat";
 import { useToast } from "@/components/ui/use-toast";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Button } from "@/components/ui/button";
-import { Mic, MicOff, Video, ScreenShare, PhoneOff, Users, MoreHorizontal, Headphones } from "lucide-react";
+import { Mic, MicOff, Video, ScreenShare, PhoneOff, Users, MoreHorizontal, Headphones, Bot } from "lucide-react";
 
 export interface Message {
   id: string;
@@ -229,7 +228,7 @@ const MeetingLayout = () => {
               onClick={toggleAgentPanel}
               className={`p-1.5 hover:bg-white/10 rounded-md ${agentPanelOpen ? 'bg-white/20' : ''}`} 
             >
-              <Users className="h-5 w-5" />
+              <Bot className="h-5 w-5" />
             </Button>
             
             <Button 
