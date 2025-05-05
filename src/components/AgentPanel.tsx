@@ -33,7 +33,7 @@ const AgentPanel = ({ messages, onSendMessage, onShareMessage }: AgentPanelProps
   };
   
   return (
-    <div className="h-full bg-white border-l border-gray-200 flex flex-col teams-shadow">
+    <div className="w-80 bg-white border-l border-gray-200 flex flex-col h-full teams-shadow">
       <div className="p-4 border-b border-gray-200 flex items-center justify-between">
         <div className="flex items-center">
           <div className="w-8 h-8 rounded-full bg-teams-purple flex items-center justify-center text-white text-sm font-medium mr-2">

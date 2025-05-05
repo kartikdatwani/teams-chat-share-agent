@@ -182,13 +182,11 @@ const MeetingLayout = () => {
       
       {/* Main content area */}
       <div className="flex flex-1 overflow-hidden">
-        {/* Meeting view - now 75% width */}
-        <div className="w-3/4">
-          <MeetingView />
-        </div>
+        {/* Meeting view */}
+        <MeetingView />
         
-        {/* Right panel area - now 25% width */}
-        <div className="w-1/4">
+        {/* Right panel area - can show either agent panel or chat */}
+        <div className="flex h-full">
           {agentPanelOpen && (
             <AgentPanel 
               messages={messages} 
