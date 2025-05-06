@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import AgentPanel from "./AgentPanel";
 import MeetingView from "./MeetingView";
@@ -147,6 +146,7 @@ const MeetingLayout = () => {
   const [participantsView, setParticipantsView] = useState<"grid" | "active">("grid");
   const [hasNewProactiveMessage, setHasNewProactiveMessage] = useState(false);
   const [hasDeepfakeAlert, setHasDeepfakeAlert] = useState(false);
+  const [deepfakeShown, setDeepfakeShown] = useState(false);
   const { toast } = useToast();
   const isMobile = useIsMobile();
 
@@ -181,11 +181,15 @@ const MeetingLayout = () => {
     return () => clearTimeout(timer);
   }, []);
 
-  // Simulate a deepfake detection after 10 seconds
+  // Simulate a deepfake detection after 10 seconds - now only once
   useEffect(() => {
+    if (deepfakeShown) {
+      return; // Skip if already shown
+    }
+    
     const timer = setTimeout(() => {
-      // Only trigger if the deepfake detector is active
-      if (agents.find(a => a.id === "deepfake-detector")?.isActive) {
+      // Only trigger if the deepfake detector is active and hasn't shown yet
+      if (agents.find(a => a.id === "deepfake-detector")?.isActive && !deepfakeShown) {
         const deepfakeConfidence = 87; // Confidence level in percentage
         
         // Generate deepfake alert message
@@ -214,6 +218,9 @@ const MeetingLayout = () => {
         setHasNewProactiveMessage(true);
         setHasDeepfakeAlert(true);
         
+        // Mark as shown to prevent future alerts
+        setDeepfakeShown(true);
+        
         // Show toast notification
         toast({
           title: "Deepfake Alert",
@@ -224,7 +231,7 @@ const MeetingLayout = () => {
     }, 10000);
     
     return () => clearTimeout(timer);
-  }, [agents, toast]);
+  }, [agents, toast, deepfakeShown]);
 
   const handleToggleAgentActive = (agentId: string) => {
     setAgents(prev => 
