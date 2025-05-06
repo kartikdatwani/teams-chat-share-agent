@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from "react";
 import AgentPanel from "./AgentPanel";
 import MeetingView from "./MeetingView";
@@ -5,7 +6,7 @@ import MeetingChat from "./MeetingChat";
 import { useToast } from "@/hooks/use-toast";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Button } from "@/components/ui/button";
-import { Mic, MicOff, Video, ScreenShare, PhoneOff, Users, MoreHorizontal, Headphones, Bot, Camera, CircleAlert } from "lucide-react";
+import { Mic, MicOff, Video, ScreenShare, PhoneOff, Users, MoreHorizontal, Headphones, Bot, Camera, CircleAlert, Shield, AlertCircle } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -14,6 +15,12 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { Badge } from "@/components/ui/badge";
 
 export interface Message {
   id: string;
@@ -382,14 +389,7 @@ const MeetingLayout = () => {
                   }`}
                 >
                   <div className={`w-2 h-2 rounded-full ${aiListening ? 'bg-white' : 'bg-gray-300'} animate-pulse`}></div>
-                  {hasDeepfakeAlert ? (
-                    <div className="flex items-center">
-                      <span>AI is {aiListening ? 'on' : 'off'}</span>
-                      <CircleAlert className="h-3 w-3 ml-1 text-red-200 animate-pulse" />
-                    </div>
-                  ) : (
-                    <span>AI is {aiListening ? 'on' : 'off'}</span>
-                  )}
+                  <span>AI is {aiListening ? 'on' : 'off'}</span>
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent className="w-72 bg-[#2D2A45] text-white border-[#464775]">
@@ -439,7 +439,7 @@ const MeetingLayout = () => {
                 
                 <DropdownMenuLabel>Private Agents</DropdownMenuLabel>
                 {agents
-                  .filter(agent => agent.scope === "private")
+                  .filter(agent => agent.scope === "private" && agent.id !== "deepfake-detector")
                   .map(agent => (
                     <DropdownMenuItem 
                       key={agent.id}
@@ -536,10 +536,10 @@ const MeetingLayout = () => {
               >
                 <Bot className="h-5 w-5" />
               </Button>
-              {hasNewProactiveMessage && !agentPanelOpen && (
+              {hasNewProactiveMessage && !agentPanelOpen && !hasDeepfakeAlert && (
                 <span className="absolute -top-1 -right-1 flex h-3 w-3">
-                  <span className={`animate-ping absolute inline-flex h-full w-full rounded-full ${hasDeepfakeAlert ? 'bg-red-400' : 'bg-purple-400'} opacity-75`}></span>
-                  <span className={`relative inline-flex rounded-full h-3 w-3 ${hasDeepfakeAlert ? 'bg-red-500' : 'bg-purple-500'}`}></span>
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-purple-400 opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-3 w-3 bg-purple-500"></span>
                 </span>
               )}
             </div>
@@ -553,12 +553,63 @@ const MeetingLayout = () => {
               </svg>
             </Button>
             
-            <Button 
-              variant="ghost" 
-              className="p-1.5 hover:bg-white/10 rounded-md"
-            >
-              <MoreHorizontal className="h-5 w-5" />
-            </Button>
+            {/* Deepfake Detector in overflow menu */}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button 
+                  variant="ghost" 
+                  className="p-1.5 hover:bg-white/10 rounded-md relative"
+                >
+                  <MoreHorizontal className="h-5 w-5" />
+                  {hasDeepfakeAlert && (
+                    <span className="absolute -top-1 -right-1 flex h-3 w-3">
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                      <span className="relative inline-flex rounded-full h-3 w-3 bg-red-500"></span>
+                    </span>
+                  )}
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent className="bg-[#2D2A45] text-white border-[#464775]">
+                <DropdownMenuLabel>Security</DropdownMenuLabel>
+                {/* Deepfake Detector */}
+                <DropdownMenuItem 
+                  className="flex items-center justify-between cursor-pointer py-2 gap-4"
+                  onClick={() => handleToggleAgentActive("deepfake-detector")}
+                >
+                  <div className="flex items-center gap-2">
+                    <Shield className="h-4 w-4 text-[#E95D71]" />
+                    <div className="flex flex-col">
+                      <div className="flex items-center gap-1">
+                        <span>Deepfake Detector</span>
+                        {hasDeepfakeAlert && (
+                          <Badge className="bg-red-600 text-[0.65rem] px-1 py-0 h-4 flex items-center">
+                            <AlertCircle className="h-2.5 w-2.5 mr-0.5" />
+                            ALERT
+                          </Badge>
+                        )}
+                      </div>
+                      <span className="text-xs text-gray-400">Scans video feeds for synthetic media</span>
+                    </div>
+                  </div>
+                  <div className={`w-3 h-3 rounded-full ${
+                    agents.find(a => a.id === "deepfake-detector")?.isActive 
+                      ? 'bg-green-500' : 'bg-gray-500'
+                  }`}></div>
+                </DropdownMenuItem>
+                
+                <DropdownMenuSeparator className="bg-gray-700" />
+                
+                <DropdownMenuItem className="cursor-pointer">
+                  End-to-end encryption
+                </DropdownMenuItem>
+                <DropdownMenuItem className="cursor-pointer">
+                  Meeting permissions
+                </DropdownMenuItem>
+                <DropdownMenuItem className="cursor-pointer">
+                  Settings
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         </div>
       </div>
