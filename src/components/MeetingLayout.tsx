@@ -1,11 +1,12 @@
+
 import { useState, useEffect } from "react";
 import AgentPanel from "./AgentPanel";
 import MeetingView from "./MeetingView";
 import MeetingChat from "./MeetingChat";
-import { useToast } from "@/components/ui/use-toast";
+import { useToast } from "@/hooks/use-toast";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Button } from "@/components/ui/button";
-import { Mic, MicOff, Video, ScreenShare, PhoneOff, Users, MoreHorizontal, Headphones, Bot } from "lucide-react";
+import { Mic, MicOff, Video, ScreenShare, PhoneOff, Users, MoreHorizontal, Headphones, Bot, Camera, CircleAlert } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -21,6 +22,8 @@ export interface Message {
   sender: "user" | "agent";
   timestamp: Date;
   isProactive?: boolean;
+  isDeepfakeAlert?: boolean;
+  confidenceLevel?: number;
 }
 
 export interface SharedMessage {
@@ -37,8 +40,9 @@ export interface Agent {
   description: string;
   isActive: boolean;
   scope: "group" | "private";
-  icon: "bot" | "users";
+  icon: "bot" | "users" | "camera";
   hasProactiveMessage?: boolean;
+  hasVideoAccess?: boolean;
 }
 
 const MeetingLayout = () => {
@@ -114,6 +118,16 @@ const MeetingLayout = () => {
       hasProactiveMessage: false
     },
     {
+      id: "deepfake-detector",
+      name: "Deepfake Detector",
+      description: "Scans video feeds to detect synthetic media",
+      isActive: true,
+      scope: "private",
+      icon: "camera",
+      hasVideoAccess: true,
+      hasProactiveMessage: false
+    },
+    {
       id: "research-agent",
       name: "Research Agent",
       description: "Finds relevant information during discussions",
@@ -132,6 +146,7 @@ const MeetingLayout = () => {
   const [isScreenSharing, setIsScreenSharing] = useState(false);
   const [participantsView, setParticipantsView] = useState<"grid" | "active">("grid");
   const [hasNewProactiveMessage, setHasNewProactiveMessage] = useState(false);
+  const [hasDeepfakeAlert, setHasDeepfakeAlert] = useState(false);
   const { toast } = useToast();
   const isMobile = useIsMobile();
 
@@ -165,6 +180,51 @@ const MeetingLayout = () => {
     
     return () => clearTimeout(timer);
   }, []);
+
+  // Simulate a deepfake detection after 10 seconds
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      // Only trigger if the deepfake detector is active
+      if (agents.find(a => a.id === "deepfake-detector")?.isActive) {
+        const deepfakeConfidence = 87; // Confidence level in percentage
+        
+        // Generate deepfake alert message
+        const deepfakeMessage: Message = {
+          id: `deepfake-${Date.now()}`,
+          content: `⚠️ POTENTIAL DEEPFAKE DETECTED\n\nI've detected signs of synthetic media in one of the video feeds. The user "Michael Wilson" shows indicators of being AI-generated.`,
+          sender: "agent",
+          timestamp: new Date(),
+          isProactive: true,
+          isDeepfakeAlert: true,
+          confidenceLevel: deepfakeConfidence
+        };
+        
+        setMessages(prev => [...prev, deepfakeMessage]);
+        
+        // Update agent with notification
+        setAgents(prev => 
+          prev.map(agent => 
+            agent.id === "deepfake-detector" 
+              ? { ...agent, hasProactiveMessage: true } 
+              : agent
+          )
+        );
+        
+        // Set global notification flags
+        setHasNewProactiveMessage(true);
+        setHasDeepfakeAlert(true);
+        
+        // Show toast notification
+        toast({
+          title: "Deepfake Alert",
+          description: "The Deepfake Detector has identified potential synthetic media",
+          variant: "destructive"
+        });
+      }
+    }, 10000);
+    
+    return () => clearTimeout(timer);
+  }, [agents, toast]);
 
   const handleToggleAgentActive = (agentId: string) => {
     setAgents(prev => 
@@ -255,6 +315,7 @@ const MeetingLayout = () => {
     // Clear notification when opening the panel
     if (!agentPanelOpen && hasNewProactiveMessage) {
       setHasNewProactiveMessage(false);
+      setHasDeepfakeAlert(false);
       
       // Find which agent had the proactive message and clear its notification
       setAgents(prev => 
@@ -314,7 +375,14 @@ const MeetingLayout = () => {
                   }`}
                 >
                   <div className={`w-2 h-2 rounded-full ${aiListening ? 'bg-white' : 'bg-gray-300'} animate-pulse`}></div>
-                  AI is {aiListening ? 'on' : 'off'}
+                  {hasDeepfakeAlert ? (
+                    <div className="flex items-center">
+                      <span>AI is {aiListening ? 'on' : 'off'}</span>
+                      <CircleAlert className="h-3 w-3 ml-1 text-red-200 animate-pulse" />
+                    </div>
+                  ) : (
+                    <span>AI is {aiListening ? 'on' : 'off'}</span>
+                  )}
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent className="w-72 bg-[#2D2A45] text-white border-[#464775]">
@@ -344,7 +412,11 @@ const MeetingLayout = () => {
                       onClick={() => handleToggleAgentActive(agent.id)}
                     >
                       <div className="flex items-center gap-2">
-                        <Bot className="h-4 w-4 text-[#9b87f5]" />
+                        {agent.icon === "camera" ? (
+                          <Camera className="h-4 w-4 text-[#9b87f5]" />
+                        ) : (
+                          <Bot className="h-4 w-4 text-[#9b87f5]" />
+                        )}
                         <div className="flex flex-col">
                           <span>{agent.name}</span>
                           <span className="text-xs text-gray-400">{agent.description}</span>
@@ -368,9 +440,21 @@ const MeetingLayout = () => {
                       onClick={() => handleToggleAgentActive(agent.id)}
                     >
                       <div className="flex items-center gap-2">
-                        <Bot className="h-4 w-4 text-[#1EAEDB]" />
+                        {agent.icon === "camera" ? (
+                          <Camera className="h-4 w-4 text-[#1EAEDB]" />
+                        ) : (
+                          <Bot className="h-4 w-4 text-[#1EAEDB]" />
+                        )}
                         <div className="flex flex-col">
-                          <span>{agent.name}</span>
+                          <div className="flex items-center">
+                            <span>{agent.name}</span>
+                            {agent.hasVideoAccess && (
+                              <span className="ml-1.5 text-[0.65rem] bg-blue-700 px-1 py-0.5 rounded-sm flex items-center">
+                                <Camera className="h-2 w-2 mr-0.5" />
+                                VIDEO
+                              </span>
+                            )}
+                          </div>
                           <span className="text-xs text-gray-400">{agent.description}</span>
                         </div>
                       </div>
@@ -447,8 +531,8 @@ const MeetingLayout = () => {
               </Button>
               {hasNewProactiveMessage && !agentPanelOpen && (
                 <span className="absolute -top-1 -right-1 flex h-3 w-3">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-3 w-3 bg-red-500"></span>
+                  <span className={`animate-ping absolute inline-flex h-full w-full rounded-full ${hasDeepfakeAlert ? 'bg-red-400' : 'bg-purple-400'} opacity-75`}></span>
+                  <span className={`relative inline-flex rounded-full h-3 w-3 ${hasDeepfakeAlert ? 'bg-red-500' : 'bg-purple-500'}`}></span>
                 </span>
               )}
             </div>

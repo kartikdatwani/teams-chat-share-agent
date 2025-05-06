@@ -3,8 +3,9 @@ import { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Message } from "./MeetingLayout";
-import { Share, Bot } from "lucide-react";
+import { Share, Bot, Camera } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Badge } from "@/components/ui/badge";
 
 interface AgentPanelProps {
   messages: Message[];
@@ -59,13 +60,39 @@ const AgentPanel = ({ messages, onSendMessage, onShareMessage }: AgentPanelProps
                     ? "bg-teams-blue text-white" 
                     : message.isProactive
                     ? "relative bg-gray-100 text-gray-800 shimmer-container" 
+                    : message.isDeepfakeAlert
+                    ? "relative bg-red-50 text-gray-800 deepfake-shimmer-container border border-red-200" 
                     : "bg-gray-100 text-gray-800"
                 }`}
               >
-                {message.isProactive && (
+                {message.isProactive && !message.isDeepfakeAlert && (
                   <div className="absolute inset-0 bg-gradient-to-r from-transparent via-purple-100 to-transparent shimmer-effect"></div>
                 )}
+                
+                {message.isDeepfakeAlert && (
+                  <div className="absolute inset-0 bg-gradient-to-r from-transparent via-red-100 to-transparent deepfake-shimmer-effect"></div>
+                )}
+                
                 <div className="text-sm whitespace-pre-line relative z-10">{message.content}</div>
+                
+                {message.confidenceLevel && (
+                  <div className="mt-2 relative z-10">
+                    <div className="text-xs font-medium mb-1">Confidence: {message.confidenceLevel}%</div>
+                    <div className="w-full bg-gray-200 rounded-full h-1.5">
+                      <div 
+                        className="bg-red-500 h-1.5 rounded-full" 
+                        style={{ width: `${message.confidenceLevel}%` }}
+                      ></div>
+                    </div>
+                    <div className="mt-1">
+                      <Badge variant="outline" className="bg-red-100 text-red-800 border-red-200 text-xs">
+                        <Camera className="h-3 w-3 mr-1" />
+                        Video Analysis
+                      </Badge>
+                    </div>
+                  </div>
+                )}
+                
                 <div className="text-xs mt-1 opacity-70 flex items-center justify-between relative z-10">
                   <span>{message.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
                   
@@ -86,6 +113,14 @@ const AgentPanel = ({ messages, onSendMessage, onShareMessage }: AgentPanelProps
                     <span className="flex h-2 w-2">
                       <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-purple-400 opacity-75"></span>
                       <span className="relative inline-flex rounded-full h-2 w-2 bg-purple-500"></span>
+                    </span>
+                  </div>
+                )}
+                {message.isDeepfakeAlert && (
+                  <div className="absolute top-0 right-0 transform -translate-y-1/2 translate-x-1/4">
+                    <span className="flex h-2 w-2">
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                      <span className="relative inline-flex rounded-full h-2 w-2 bg-red-500"></span>
                     </span>
                   </div>
                 )}
