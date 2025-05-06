@@ -6,6 +6,14 @@ import { useToast } from "@/components/ui/use-toast";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Button } from "@/components/ui/button";
 import { Mic, MicOff, Video, ScreenShare, PhoneOff, Users, MoreHorizontal, Headphones, Bot } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 export interface Message {
   id: string;
@@ -20,6 +28,15 @@ export interface SharedMessage {
   sender: string;
   timestamp: Date;
   isAgentShare: boolean;
+}
+
+export interface Agent {
+  id: string;
+  name: string;
+  description: string;
+  isActive: boolean;
+  scope: "group" | "private";
+  icon: "bot" | "users";
 }
 
 const MeetingLayout = () => {
@@ -66,6 +83,42 @@ const MeetingLayout = () => {
     },
   ]);
 
+  const [agents, setAgents] = useState<Agent[]>([
+    {
+      id: "m365-assistant",
+      name: "M365 Assistant",
+      description: "Help with documents, calendars, and meeting notes",
+      isActive: true,
+      scope: "group",
+      icon: "bot"
+    },
+    {
+      id: "transcript-analyzer",
+      name: "Transcript Analyzer",
+      description: "Analyzes meeting content for insights and action items",
+      isActive: true,
+      scope: "group",
+      icon: "bot"
+    },
+    {
+      id: "personal-assistant",
+      name: "Personal Assistant",
+      description: "Your private meeting helper",
+      isActive: true,
+      scope: "private",
+      icon: "bot"
+    },
+    {
+      id: "research-agent",
+      name: "Research Agent",
+      description: "Finds relevant information during discussions",
+      isActive: false,
+      scope: "private",
+      icon: "bot"
+    }
+  ]);
+
+  const [aiListening, setAiListening] = useState(true);
   const [agentPanelOpen, setAgentPanelOpen] = useState(true);
   const [chatOpen, setChatOpen] = useState(false);
   const [isMicMuted, setIsMicMuted] = useState(false);
@@ -74,6 +127,38 @@ const MeetingLayout = () => {
   const [participantsView, setParticipantsView] = useState<"grid" | "active">("grid");
   const { toast } = useToast();
   const isMobile = useIsMobile();
+
+  const handleToggleAgentActive = (agentId: string) => {
+    setAgents(prev => 
+      prev.map(agent => 
+        agent.id === agentId 
+          ? { ...agent, isActive: !agent.isActive } 
+          : agent
+      )
+    );
+    
+    // Show toast notification
+    const agent = agents.find(a => a.id === agentId);
+    if (agent) {
+      toast({
+        title: `${agent.name} ${!agent.isActive ? "activated" : "deactivated"}`,
+        description: !agent.isActive 
+          ? `${agent.name} is now listening to the meeting` 
+          : `${agent.name} is no longer listening to the meeting`
+      });
+    }
+  };
+
+  const toggleAiListening = () => {
+    setAiListening(prev => !prev);
+    
+    toast({
+      title: aiListening ? "AI listening paused" : "AI listening resumed",
+      description: aiListening 
+        ? "All AI agents have stopped listening to the meeting" 
+        : "AI agents are now listening to the meeting"
+    });
+  };
 
   const handleSendMessage = (content: string) => {
     const newUserMessage: Message = {
@@ -166,8 +251,85 @@ const MeetingLayout = () => {
       {/* Teams header */}
       <div className="bg-[#464775] text-white flex items-center h-12 px-4">
         <div className="flex items-center space-x-3 justify-between w-full">
-          {/* Left side - Meeting info */}
+          {/* Left side - AI Status indicator and meeting info */}
           <div className="flex items-center space-x-3">
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button 
+                  variant="ghost" 
+                  className={`text-xs py-1 px-2 h-auto flex items-center gap-1 rounded-md ${
+                    aiListening ? 'bg-green-600 hover:bg-green-700' : 'bg-red-600 hover:bg-red-700'
+                  }`}
+                >
+                  <div className={`w-2 h-2 rounded-full ${aiListening ? 'bg-white' : 'bg-gray-300'} animate-pulse`}></div>
+                  AI is {aiListening ? 'on' : 'off'}
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent className="w-72 bg-[#2D2A45] text-white border-[#464775]">
+                <div className="p-2 flex items-center justify-between">
+                  <span className="font-semibold">Meeting AI</span>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={toggleAiListening}
+                    className={`text-xs py-1 px-2 h-auto ${
+                      aiListening ? 'text-red-400 hover:text-red-300' : 'text-green-400 hover:text-green-300'
+                    }`}
+                  >
+                    {aiListening ? 'Pause All' : 'Resume All'}
+                  </Button>
+                </div>
+                
+                <DropdownMenuSeparator className="bg-gray-700" />
+                
+                <DropdownMenuLabel>Group Agents</DropdownMenuLabel>
+                {agents
+                  .filter(agent => agent.scope === "group")
+                  .map(agent => (
+                    <DropdownMenuItem 
+                      key={agent.id}
+                      className="flex items-center justify-between cursor-pointer py-2"
+                      onClick={() => handleToggleAgentActive(agent.id)}
+                    >
+                      <div className="flex items-center gap-2">
+                        <Bot className="h-4 w-4 text-[#9b87f5]" />
+                        <div className="flex flex-col">
+                          <span>{agent.name}</span>
+                          <span className="text-xs text-gray-400">{agent.description}</span>
+                        </div>
+                      </div>
+                      <div className={`w-3 h-3 rounded-full ${
+                        agent.isActive ? 'bg-green-500' : 'bg-gray-500'
+                      }`}></div>
+                    </DropdownMenuItem>
+                  ))}
+                
+                <DropdownMenuSeparator className="bg-gray-700" />
+                
+                <DropdownMenuLabel>Private Agents</DropdownMenuLabel>
+                {agents
+                  .filter(agent => agent.scope === "private")
+                  .map(agent => (
+                    <DropdownMenuItem 
+                      key={agent.id}
+                      className="flex items-center justify-between cursor-pointer py-2"
+                      onClick={() => handleToggleAgentActive(agent.id)}
+                    >
+                      <div className="flex items-center gap-2">
+                        <Bot className="h-4 w-4 text-[#1EAEDB]" />
+                        <div className="flex flex-col">
+                          <span>{agent.name}</span>
+                          <span className="text-xs text-gray-400">{agent.description}</span>
+                        </div>
+                      </div>
+                      <div className={`w-3 h-3 rounded-full ${
+                        agent.isActive ? 'bg-green-500' : 'bg-gray-500'
+                      }`}></div>
+                    </DropdownMenuItem>
+                  ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+
             <span className="font-semibold">Q2 Planning Meeting</span>
             <span className="text-xs bg-red-500 px-2 py-0.5 rounded-sm">Recording</span>
           </div>
