@@ -64,15 +64,23 @@ const AgentPanel = ({ messages, onSendMessage, onShareMessage }: AgentPanelProps
       <ScrollArea className="flex-1 p-3">
         <div className="space-y-3">
           {messages.map((message) => {
-            // Check if this is an alert we need to animate
-            const shouldAnimate = (message.isProactive || message.isDeepfakeAlert) && 
-                                 shownAlerts.has(message.id) && 
-                                 // Only animate the most recent instance of each alert type
-                                 messages.filter(m => 
-                                   m.isProactive === message.isProactive && 
-                                   m.isDeepfakeAlert === message.isDeepfakeAlert && 
-                                   m.id !== message.id
-                                 ).length === 0;
+            // Check if this is a deepfake alert - only animate the first one we show
+            const shouldAnimateDeepfake = message.isDeepfakeAlert && 
+                              shownAlerts.has(message.id) && 
+                              messages.filter(m => 
+                                m.isDeepfakeAlert && 
+                                m.id !== message.id
+                              ).length === 0;
+            
+            // For regular proactive messages
+            const shouldAnimateProactive = message.isProactive && 
+                              !message.isDeepfakeAlert &&
+                              shownAlerts.has(message.id) && 
+                              messages.filter(m => 
+                                m.isProactive && 
+                                !m.isDeepfakeAlert && 
+                                m.id !== message.id
+                              ).length === 0;
             
             return (
               <div 
@@ -83,18 +91,18 @@ const AgentPanel = ({ messages, onSendMessage, onShareMessage }: AgentPanelProps
                   className={`max-w-[80%] rounded-lg p-2.5 ${
                     message.sender === "user" 
                       ? "bg-teams-blue text-white" 
-                      : message.isProactive && shouldAnimate
+                      : message.isProactive && shouldAnimateProactive
                       ? "relative bg-gray-100 text-gray-800 shimmer-container" 
-                      : message.isDeepfakeAlert && shouldAnimate
+                      : message.isDeepfakeAlert && shouldAnimateDeepfake
                       ? "relative bg-red-50 text-gray-800 deepfake-shimmer-container border border-red-200" 
                       : "bg-gray-100 text-gray-800"
                   }`}
                 >
-                  {message.isProactive && shouldAnimate && !message.isDeepfakeAlert && (
+                  {message.isProactive && shouldAnimateProactive && (
                     <div className="absolute inset-0 bg-gradient-to-r from-transparent via-purple-100 to-transparent shimmer-effect"></div>
                   )}
                   
-                  {message.isDeepfakeAlert && shouldAnimate && (
+                  {message.isDeepfakeAlert && shouldAnimateDeepfake && (
                     <div className="absolute inset-0 bg-gradient-to-r from-transparent via-red-100 to-transparent deepfake-shimmer-effect"></div>
                   )}
                   
@@ -133,7 +141,7 @@ const AgentPanel = ({ messages, onSendMessage, onShareMessage }: AgentPanelProps
                       </Button>
                     )}
                   </div>
-                  {message.isProactive && shouldAnimate && (
+                  {message.isProactive && shouldAnimateProactive && (
                     <div className="absolute top-0 right-0 transform -translate-y-1/2 translate-x-1/4">
                       <span className="flex h-2 w-2">
                         <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-purple-400 opacity-75"></span>
@@ -141,7 +149,7 @@ const AgentPanel = ({ messages, onSendMessage, onShareMessage }: AgentPanelProps
                       </span>
                     </div>
                   )}
-                  {message.isDeepfakeAlert && shouldAnimate && (
+                  {message.isDeepfakeAlert && shouldAnimateDeepfake && (
                     <div className="absolute top-0 right-0 transform -translate-y-1/2 translate-x-1/4">
                       <span className="flex h-2 w-2">
                         <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
