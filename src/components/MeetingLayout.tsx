@@ -1,11 +1,13 @@
+
 import { useState, useEffect } from "react";
 import AgentPanel from "./AgentPanel";
 import MeetingView from "./MeetingView";
 import MeetingChat from "./MeetingChat";
+import DeepfakePanel from "./DeepfakePanel";
 import { useToast } from "@/hooks/use-toast";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Button } from "@/components/ui/button";
-import { Mic, MicOff, Video, ScreenShare, PhoneOff, Users, MoreHorizontal, Headphones, Bot, Camera, CircleAlert } from "lucide-react";
+import { Mic, MicOff, Video, ScreenShare, PhoneOff, Users, MoreHorizontal, Headphones, Bot, Camera, CircleAlert, ShieldAlert } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -78,6 +80,15 @@ const MeetingLayout = () => {
     },
   ]);
   
+  const [deepfakeMessages, setDeepfakeMessages] = useState<Message[]>([
+    {
+      id: "deepfake-welcome",
+      content: "Deepfake Detector is active and monitoring video feeds for synthetic media.",
+      sender: "agent",
+      timestamp: new Date(),
+    }
+  ]);
+  
   const [chatMessages, setChatMessages] = useState<SharedMessage[]>([
     {
       id: "welcome",
@@ -139,6 +150,7 @@ const MeetingLayout = () => {
 
   const [aiListening, setAiListening] = useState(true);
   const [agentPanelOpen, setAgentPanelOpen] = useState(true);
+  const [deepfakePanelOpen, setDeepfakePanelOpen] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
   const [isMicMuted, setIsMicMuted] = useState(false);
   const [isVideoOn, setIsVideoOn] = useState(true);
@@ -203,7 +215,8 @@ const MeetingLayout = () => {
           confidenceLevel: deepfakeConfidence
         };
         
-        setMessages(prev => [...prev, deepfakeMessage]);
+        // Add message to deepfake messages, not main messages
+        setDeepfakeMessages(prev => [...prev, deepfakeMessage]);
         
         // Update agent with notification
         setAgents(prev => 
@@ -291,11 +304,13 @@ const MeetingLayout = () => {
 
   const handleShareToChat = (messageId: string) => {
     const messageToShare = messages.find((msg) => msg.id === messageId);
+    const deepfakeMessageToShare = deepfakeMessages.find((msg) => msg.id === messageId);
+    const sourceMessage = messageToShare || deepfakeMessageToShare;
     
-    if (messageToShare && messageToShare.sender === "agent") {
+    if (sourceMessage && sourceMessage.sender === "agent") {
       const sharedMessage: SharedMessage = {
         id: `shared-${Date.now()}`,
-        content: messageToShare.content,
+        content: sourceMessage.content,
         sender: "You",
         timestamp: new Date(),
         isAgentShare: true,
@@ -304,6 +319,7 @@ const MeetingLayout = () => {
       setChatMessages((prev) => [...prev, sharedMessage]);
       setChatOpen(true);
       setAgentPanelOpen(false); // Close agent panel when sharing to chat
+      setDeepfakePanelOpen(false); // Close deepfake panel when sharing to chat
       
       toast({
         title: "Message shared to meeting chat",
@@ -313,7 +329,13 @@ const MeetingLayout = () => {
   };
 
   const toggleAgentPanel = () => {
+    // Don't open if deepfake panel is open
+    if (deepfakePanelOpen && !agentPanelOpen) {
+      setDeepfakePanelOpen(false);
+    }
+    
     setAgentPanelOpen((prev) => !prev);
+    
     // If opening agent panel, close chat if it's open
     if (!agentPanelOpen && chatOpen) {
       setChatOpen(false);
@@ -321,25 +343,61 @@ const MeetingLayout = () => {
     
     // Clear notification when opening the panel
     if (!agentPanelOpen && hasNewProactiveMessage) {
-      setHasNewProactiveMessage(false);
-      setHasDeepfakeAlert(false);
-      
-      // Find which agent had the proactive message and clear its notification
+      // Only clear notifications for M365 assistant
       setAgents(prev => 
         prev.map(agent => 
-          agent.hasProactiveMessage 
+          agent.id === "m365-assistant" && agent.hasProactiveMessage
             ? { ...agent, hasProactiveMessage: false } 
             : agent
         )
       );
+      
+      // Only clear global notification if deepfake has no notification
+      if (!hasDeepfakeAlert) {
+        setHasNewProactiveMessage(false);
+      }
+    }
+  };
+
+  const toggleDeepfakePanel = () => {
+    // Don't open if agent panel is open
+    if (agentPanelOpen && !deepfakePanelOpen) {
+      setAgentPanelOpen(false);
+    }
+    
+    setDeepfakePanelOpen((prev) => !prev);
+    
+    // If opening deepfake panel, close chat if it's open
+    if (!deepfakePanelOpen && chatOpen) {
+      setChatOpen(false);
+    }
+    
+    // Clear notification when opening the panel
+    if (!deepfakePanelOpen && hasDeepfakeAlert) {
+      // Clear notification for deepfake detector
+      setAgents(prev => 
+        prev.map(agent => 
+          agent.id === "deepfake-detector" && agent.hasProactiveMessage
+            ? { ...agent, hasProactiveMessage: false } 
+            : agent
+        )
+      );
+      
+      setHasDeepfakeAlert(false);
+      
+      // Only clear global notification if M365 has no notification
+      if (!agents.find(a => a.id === "m365-assistant")?.hasProactiveMessage) {
+        setHasNewProactiveMessage(false);
+      }
     }
   };
 
   const toggleChat = () => {
     setChatOpen((prev) => !prev);
     // If opening chat, close agent panel if it's open
-    if (!chatOpen && agentPanelOpen) {
+    if (!chatOpen) {
       setAgentPanelOpen(false);
+      setDeepfakePanelOpen(false);
     }
   };
 
@@ -529,6 +587,7 @@ const MeetingLayout = () => {
               <Headphones className="h-5 w-5" />
             </Button>
             
+            {/* M365 Agent button */}
             <div className="relative">
               <Button 
                 onClick={toggleAgentPanel}
@@ -536,10 +595,26 @@ const MeetingLayout = () => {
               >
                 <Bot className="h-5 w-5" />
               </Button>
-              {hasNewProactiveMessage && !agentPanelOpen && (
+              {agents.find(a => a.id === "m365-assistant")?.hasProactiveMessage && !agentPanelOpen && (
                 <span className="absolute -top-1 -right-1 flex h-3 w-3">
-                  <span className={`animate-ping absolute inline-flex h-full w-full rounded-full ${hasDeepfakeAlert ? 'bg-red-400' : 'bg-purple-400'} opacity-75`}></span>
-                  <span className={`relative inline-flex rounded-full h-3 w-3 ${hasDeepfakeAlert ? 'bg-red-500' : 'bg-purple-500'}`}></span>
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-purple-400 opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-3 w-3 bg-purple-500"></span>
+                </span>
+              )}
+            </div>
+            
+            {/* Deepfake Detector button */}
+            <div className="relative">
+              <Button 
+                onClick={toggleDeepfakePanel}
+                className={`p-1.5 hover:bg-white/10 rounded-md ${deepfakePanelOpen ? 'bg-white/20' : ''}`} 
+              >
+                <ShieldAlert className="h-5 w-5" />
+              </Button>
+              {agents.find(a => a.id === "deepfake-detector")?.hasProactiveMessage && !deepfakePanelOpen && (
+                <span className="absolute -top-1 -right-1 flex h-3 w-3">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-3 w-3 bg-red-500"></span>
                 </span>
               )}
             </div>
@@ -566,18 +641,32 @@ const MeetingLayout = () => {
       {/* Main content area */}
       <div className="flex flex-1 overflow-hidden">
         {/* Meeting view - responsive width */}
-        <div className={`${(agentPanelOpen || chatOpen) ? 'w-3/4' : 'w-full'} h-full`}>
+        <div className={`${(agentPanelOpen || deepfakePanelOpen || chatOpen) ? 'w-3/4' : 'w-full'} h-full`}>
           <MeetingView />
         </div>
         
         {/* Right panel area */}
-        {(agentPanelOpen || chatOpen) && (
+        {(agentPanelOpen || deepfakePanelOpen || chatOpen) && (
           <div className="w-1/4 h-full">
             {agentPanelOpen && (
               <AgentPanel 
                 messages={messages} 
                 onSendMessage={handleSendMessage} 
                 onShareMessage={handleShareToChat}
+                title="M365 Assistant"
+                subtitle="AI Assistant"
+                icon="bot"
+              />
+            )}
+            
+            {deepfakePanelOpen && (
+              <AgentPanel 
+                messages={deepfakeMessages} 
+                onSendMessage={handleSendMessage} 
+                onShareMessage={handleShareToChat}
+                title="Deepfake Detector"
+                subtitle="Security Assistant"
+                icon="shield-alert"
               />
             )}
             

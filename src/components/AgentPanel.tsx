@@ -3,7 +3,7 @@ import { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Message } from "./MeetingLayout";
-import { Share, Bot, Camera } from "lucide-react";
+import { Share, Bot, Camera, ShieldAlert } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
 
@@ -11,9 +11,12 @@ interface AgentPanelProps {
   messages: Message[];
   onSendMessage: (content: string) => void;
   onShareMessage: (messageId: string) => void;
+  title: string;
+  subtitle: string;
+  icon: "bot" | "camera" | "shield-alert";
 }
 
-const AgentPanel = ({ messages, onSendMessage, onShareMessage }: AgentPanelProps) => {
+const AgentPanel = ({ messages, onSendMessage, onShareMessage, title, subtitle, icon }: AgentPanelProps) => {
   const [input, setInput] = useState("");
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const [shownAlerts, setShownAlerts] = useState<Set<string>>(new Set());
@@ -46,17 +49,41 @@ const AgentPanel = ({ messages, onSendMessage, onShareMessage }: AgentPanelProps
       setInput("");
     }
   };
+
+  const renderIcon = () => {
+    switch (icon) {
+      case "camera":
+        return <Camera size={16} />;
+      case "shield-alert":
+        return <ShieldAlert size={16} />;
+      case "bot":
+      default:
+        return <Bot size={16} />;
+    }
+  };
+
+  const getBgColor = () => {
+    switch (icon) {
+      case "shield-alert":
+        return "bg-red-600";
+      case "camera":
+        return "bg-blue-600";
+      case "bot":
+      default:
+        return "bg-teams-purple";
+    }
+  };
   
   return (
     <div className="w-full bg-white border-l border-gray-200 flex flex-col h-full teams-shadow">
       <div className="p-3 border-b border-gray-200 flex items-center justify-between">
         <div className="flex items-center">
-          <div className="w-7 h-7 rounded-full bg-teams-purple flex items-center justify-center text-white text-sm font-medium mr-2">
-            <Bot size={16} />
+          <div className={`w-7 h-7 rounded-full ${getBgColor()} flex items-center justify-center text-white text-sm font-medium mr-2`}>
+            {renderIcon()}
           </div>
           <div>
-            <h3 className="font-semibold text-gray-900 text-sm">M365 Agent</h3>
-            <p className="text-xs text-gray-500">AI Assistant</p>
+            <h3 className="font-semibold text-gray-900 text-sm">{title}</h3>
+            <p className="text-xs text-gray-500">{subtitle}</p>
           </div>
         </div>
       </div>
