@@ -57,11 +57,16 @@ const AgentPanel = ({ messages, onSendMessage, onShareMessage }: AgentPanelProps
                 className={`max-w-[80%] rounded-lg p-2.5 ${
                   message.sender === "user" 
                     ? "bg-teams-blue text-white" 
+                    : message.isProactive
+                    ? "relative bg-gray-100 text-gray-800 shimmer-container" 
                     : "bg-gray-100 text-gray-800"
                 }`}
               >
-                <div className="text-sm whitespace-pre-line">{message.content}</div>
-                <div className="text-xs mt-1 opacity-70 flex items-center justify-between">
+                {message.isProactive && (
+                  <div className="absolute inset-0 bg-gradient-to-r from-transparent via-purple-100 to-transparent shimmer-effect"></div>
+                )}
+                <div className="text-sm whitespace-pre-line relative z-10">{message.content}</div>
+                <div className="text-xs mt-1 opacity-70 flex items-center justify-between relative z-10">
                   <span>{message.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
                   
                   {message.sender === "agent" && (
@@ -76,6 +81,14 @@ const AgentPanel = ({ messages, onSendMessage, onShareMessage }: AgentPanelProps
                     </Button>
                   )}
                 </div>
+                {message.isProactive && (
+                  <div className="absolute top-0 right-0 transform -translate-y-1/2 translate-x-1/4">
+                    <span className="flex h-2 w-2">
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-purple-400 opacity-75"></span>
+                      <span className="relative inline-flex rounded-full h-2 w-2 bg-purple-500"></span>
+                    </span>
+                  </div>
+                )}
               </div>
             </div>
           ))}

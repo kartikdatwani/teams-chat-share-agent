@@ -20,6 +20,7 @@ export interface Message {
   content: string;
   sender: "user" | "agent";
   timestamp: Date;
+  isProactive?: boolean;
 }
 
 export interface SharedMessage {
@@ -37,6 +38,7 @@ export interface Agent {
   isActive: boolean;
   scope: "group" | "private";
   icon: "bot" | "users";
+  hasProactiveMessage?: boolean;
 }
 
 const MeetingLayout = () => {
@@ -90,7 +92,8 @@ const MeetingLayout = () => {
       description: "Help with documents, calendars, and meeting notes",
       isActive: true,
       scope: "group",
-      icon: "bot"
+      icon: "bot",
+      hasProactiveMessage: false
     },
     {
       id: "transcript-analyzer",
@@ -98,7 +101,8 @@ const MeetingLayout = () => {
       description: "Analyzes meeting content for insights and action items",
       isActive: true,
       scope: "group",
-      icon: "bot"
+      icon: "bot",
+      hasProactiveMessage: false
     },
     {
       id: "personal-assistant",
@@ -106,7 +110,8 @@ const MeetingLayout = () => {
       description: "Your private meeting helper",
       isActive: true,
       scope: "private",
-      icon: "bot"
+      icon: "bot",
+      hasProactiveMessage: false
     },
     {
       id: "research-agent",
@@ -114,7 +119,8 @@ const MeetingLayout = () => {
       description: "Finds relevant information during discussions",
       isActive: false,
       scope: "private",
-      icon: "bot"
+      icon: "bot",
+      hasProactiveMessage: false
     }
   ]);
 
@@ -125,8 +131,40 @@ const MeetingLayout = () => {
   const [isVideoOn, setIsVideoOn] = useState(true);
   const [isScreenSharing, setIsScreenSharing] = useState(false);
   const [participantsView, setParticipantsView] = useState<"grid" | "active">("grid");
+  const [hasNewProactiveMessage, setHasNewProactiveMessage] = useState(false);
   const { toast } = useToast();
   const isMobile = useIsMobile();
+
+  // Simulate a proactive message after 5 seconds
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      // Generate proactive message
+      const proactiveMessage: Message = {
+        id: `proactive-${Date.now()}`,
+        content: "I noticed the team mentioned integration with third-party APIs. Would you like me to prepare documentation on our current API capabilities and limitations?",
+        sender: "agent",
+        timestamp: new Date(),
+        isProactive: true
+      };
+      
+      setMessages(prev => [...prev, proactiveMessage]);
+      
+      // Update agent with notification
+      setAgents(prev => 
+        prev.map(agent => 
+          agent.id === "m365-assistant" 
+            ? { ...agent, hasProactiveMessage: true } 
+            : agent
+        )
+      );
+      
+      // Set global notification flag
+      setHasNewProactiveMessage(true);
+      
+    }, 5000);
+    
+    return () => clearTimeout(timer);
+  }, []);
 
   const handleToggleAgentActive = (agentId: string) => {
     setAgents(prev => 
@@ -212,6 +250,20 @@ const MeetingLayout = () => {
     // If opening agent panel, close chat if it's open
     if (!agentPanelOpen && chatOpen) {
       setChatOpen(false);
+    }
+    
+    // Clear notification when opening the panel
+    if (!agentPanelOpen && hasNewProactiveMessage) {
+      setHasNewProactiveMessage(false);
+      
+      // Find which agent had the proactive message and clear its notification
+      setAgents(prev => 
+        prev.map(agent => 
+          agent.hasProactiveMessage 
+            ? { ...agent, hasProactiveMessage: false } 
+            : agent
+        )
+      );
     }
   };
 
@@ -386,12 +438,20 @@ const MeetingLayout = () => {
               <Headphones className="h-5 w-5" />
             </Button>
             
-            <Button 
-              onClick={toggleAgentPanel}
-              className={`p-1.5 hover:bg-white/10 rounded-md ${agentPanelOpen ? 'bg-white/20' : ''}`} 
-            >
-              <Bot className="h-5 w-5" />
-            </Button>
+            <div className="relative">
+              <Button 
+                onClick={toggleAgentPanel}
+                className={`p-1.5 hover:bg-white/10 rounded-md ${agentPanelOpen ? 'bg-white/20' : ''}`} 
+              >
+                <Bot className="h-5 w-5" />
+              </Button>
+              {hasNewProactiveMessage && !agentPanelOpen && (
+                <span className="absolute -top-1 -right-1 flex h-3 w-3">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-3 w-3 bg-red-500"></span>
+                </span>
+              )}
+            </div>
             
             <Button 
               onClick={toggleChat}
